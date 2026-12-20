@@ -156,32 +156,10 @@ public class TextField extends Item
 		} else if (code == KeyEvent.VK_DELETE && caretPosition < text.length()) {
 			text = text.substring(0, caretPosition) + text.substring(caretPosition+1);
 			changed = true;
-		} else if (constraints != NUMERIC && code == KeyEvent.VK_LEFT && caretPosition > 0) {
+		} else if (code == KeyEvent.VK_LEFT && caretPosition > 0) {
 			caretPosition--;
-		} else if (constraints != NUMERIC && code == KeyEvent.VK_RIGHT && caretPosition < text.length()) {
+		} else if (code == KeyEvent.VK_RIGHT && caretPosition < text.length()) {
 			caretPosition++;
-		} else if (constraints == NUMERIC && code == KeyEvent.VK_LEFT) {
-			int value = 0;
-
-			try {
-				value = Integer.parseInt(text);
-			} catch(Exception exc) {}
-
-			value--;
-
-			text = Integer.toString(value);
-			changed = true;
-		} else if (constraints == NUMERIC && code == KeyEvent.VK_RIGHT) {
-			int value = 0;
-
-			try {
-				value = Integer.parseInt(text);
-			} catch(Exception exc) {}
-
-			value++;
-
-			text = Integer.toString(value);
-			changed = true;
 		} else if (e.keyChar > ' ' && e.keyChar < 0x7f) {
 			char chr = e.keyChar;
 			boolean ok = true;
@@ -217,11 +195,8 @@ public class TextField extends Item
 	protected void renderItem(CanvasGraphics gc, int x, int y, int width, int height) {
 		gc.translate(x, y);
 
+		// ponytail: no +/- arrows on NUMERIC, they hijacked left/right keys
 		int arrowSpacing = 0;
-
-		if (constraints == NUMERIC) {
-			arrowSpacing = _drawArrow(gc, -1,  true, 0, margin+padding, width, lineHeight);
-		}
 
 		gc.setColor(0x000000);
 		gc.drawRect(arrowSpacing+margin, margin, width-2*arrowSpacing-2*margin, lineHeight+2*padding);
@@ -232,10 +207,6 @@ public class TextField extends Item
 
 		if (hilighted) {
 			gc.drawRect(arrowSpacing+margin+padding+cwidth, margin+padding, 0, lineHeight);
-		}
-
-		if (constraints == NUMERIC) {
-			_drawArrow(gc, 1,  true, 0, margin+padding, width, lineHeight);
 		}
 
 

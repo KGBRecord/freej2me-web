@@ -95,9 +95,9 @@ public interface HttpConnection extends ContentConnection
 
 	public String getRequestProperty(String key);
 
-	public int getResponseCode();
+	public int getResponseCode() throws java.io.IOException;
 
-	public String getResponseMessage();
+	public String getResponseMessage() throws java.io.IOException;
 
 	public String getURL();
 

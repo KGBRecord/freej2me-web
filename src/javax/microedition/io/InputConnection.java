@@ -22,8 +22,8 @@ import java.io.DataInputStream;
 public interface InputConnection extends Connection
 {
 
-	public DataInputStream openDataInputStream();
+	public DataInputStream openDataInputStream() throws java.io.IOException;
 
-	public InputStream openInputStream();
+	public InputStream openInputStream() throws java.io.IOException;
 
 }

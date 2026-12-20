@@ -59,6 +59,18 @@ export const codeMap = {
     'KeyX': 88,
     'KeyY': 89,
     'KeyZ': 90,
+    // punctuation: legacy DOM keyCodes (no clash with VK_DELETE=46 etc.); char comes from e.key
+    'Semicolon': 186,
+    'Equal': 187,
+    'Comma': 188,
+    'Minus': 189,
+    'Period': 190,
+    'Slash': 191,
+    'Backquote': 192,
+    'BracketLeft': 219,
+    'Backslash': 220,
+    'BracketRight': 221,
+    'Quote': 222,
 };
 
 
