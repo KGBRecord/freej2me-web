@@ -12,6 +12,30 @@ import gles2Natives from "../libjs/libgles2.js";
 import jsReferenceNatives from "../libjs/libjsreference.js";
 import mediaBridgeNatives from "../libjs/libmediabridge.js";
 import midiBridgeNatives from "../libjs/libmidibridge.js";
+import netBridgeNatives from "../libjs/libnetbridge.js";
+
+// ?perf=1: time every native call, print the slowest every 10s (console, "[perf]")
+function perfWrap(natives) {
+    if (!new URLSearchParams(location.search).has('perf')) return natives;
+    const st = {};
+    for (const [k, f] of Object.entries(natives)) {
+        const name = k.replace('Java_pl_zb3_freej2me_bridge_', '');
+        natives[k] = async (...a) => {
+            const t = performance.now();
+            try { return await f(...a); } finally {
+                const d = performance.now() - t, s = st[name] ??= {n: 0, tot: 0, max: 0};
+                s.n++; s.tot += d; s.max = Math.max(s.max, d);
+            }
+        };
+    }
+    setInterval(() => {
+        const rows = Object.entries(st).sort((x, y) => y[1].tot - x[1].tot).slice(0, 8)
+            .map(([k, s]) => `${k} n=${s.n} tot=${s.tot.toFixed(0)}ms max=${s.max.toFixed(0)}ms`);
+        console.log('[perf]\n' + rows.join('\n'));
+        for (const k in st) delete st[k];
+    }, 10000);
+    return natives;
+}
 
 const evtQueue = new EventQueue();
 const sp = new URLSearchParams(location.search);
@@ -251,13 +275,14 @@ async function init() {
 
     await cheerpjInit({
         enableDebug: false,
-        natives: {
+        natives: perfWrap({
             ...canvasFontNatives,
             ...canvasGraphicsNatives,
             ...gles2Natives,
             ...jsReferenceNatives,
             ...mediaBridgeNatives,
             ...midiBridgeNatives,
+            ...netBridgeNatives,
             async Java_pl_zb3_freej2me_bridge_shell_Shell_setTitle(lib, title) {
                 document.title = title;
             },
@@ -317,7 +342,7 @@ async function init() {
                 debugger;
                 console.log('[sayobject]', label, obj);
             }
-        }
+        })
     });
 
     document.getElementById("loading").textContent = "Loading...";

@@ -65,6 +65,26 @@ public class Connector
 	public static Connection open(String name) throws IOException { 
 		if (name != null && name.startsWith("sms://")) {
 			return new MessageConnectionImpl(name);
+		} else if (name != null && name.startsWith("socket://")) {
+			String hp = name.substring(9);
+			int c = hp.lastIndexOf(':');
+			if (c < 0) throw new ConnectionNotFoundException(name);
+			try {
+				return new SocketConnectionImpl(hp.substring(0, c), Integer.parseInt(hp.substring(c + 1)));
+			} catch (NumberFormatException e) {
+				throw new ConnectionNotFoundException(name);
+			}
+		} else if (name != null && name.startsWith("ssl://")) {
+			String hp = name.substring(6);
+			int c = hp.lastIndexOf(':');
+			if (c < 0) throw new ConnectionNotFoundException(name);
+			try {
+				return new SocketConnectionImpl(hp.substring(0, c), Integer.parseInt(hp.substring(c + 1)), true);
+			} catch (NumberFormatException e) {
+				throw new ConnectionNotFoundException(name);
+			}
+		} else if (name != null && (name.startsWith("http://") || name.startsWith("https://"))) {
+			return new HttpConnectionImpl(name);
 		} else {
 			throw new ConnectionNotFoundException();
 		}
